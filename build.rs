@@ -5,7 +5,7 @@ fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let cef_dist = env::var("CEF_DIST_DIR").unwrap_or_else(|_| {
         format!(
-            "{}/cef/cef_binary_86.0.24+g4183a59+chromium-86.0.4240.198_macosx64",
+            "{}/cef/cef_binary_86.0.24+g85e79d4+chromium-86.0.4240.198_macosx64",
             manifest.display()
         )
     });

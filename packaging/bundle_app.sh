@@ -8,7 +8,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CEF_VERSION="86.0.24+g4183a59+chromium-86.0.4240.198"
+CEF_VERSION="86.0.24+g85e79d4+chromium-86.0.4240.198"
 CEF_RELEASE="cef/cef_binary_${CEF_VERSION}_macosx64/Release"
 APP="dist/Paon.app"
 
