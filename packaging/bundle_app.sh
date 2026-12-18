@@ -15,7 +15,7 @@ APP="dist/Paon.app"
 rm -rf dist
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 
-cp target/release/paon "$APP/Contents/MacOS/Paon"
+cp target/x86_64-apple-darwin/release/paon "$APP/Contents/MacOS/Paon"
 cp packaging/Info.plist "$APP/Contents/Info.plist"
 cp -R "$CEF_RELEASE/Chromium Embedded Framework.framework" "$APP/Contents/Frameworks/"
 
