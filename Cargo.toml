@@ -1,0 +1,14 @@
+[package]
+name = "paon"
+version = "0.1.0"
+edition = "2021"
+description = "Paon - a very simple, lightweight, fast web browser (Rust + embedded Chromium/CEF 86, macOS 10.13+)"
+build = "build.rs"
+
+[dependencies]
+cocoa = "0.25"
+objc = "0.2"
+libc = "0.2"
+
+[profile.release]
+opt-level = 2

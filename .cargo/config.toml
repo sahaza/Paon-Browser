@@ -1,0 +1,7 @@
+[build]
+rustflags = [
+    "-C", "link-arg=-Wl,-rpath,@executable_path/../Frameworks",
+]
+
+[env]
+MACOSX_DEPLOYMENT_TARGET = "10.13"
