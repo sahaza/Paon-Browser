@@ -13,9 +13,10 @@ env:
 
 jobs:
   build:
-    # macos-13 is the last Intel (x86_64) runner: native x86_64-apple-darwin
-    # builds, no cross-compilation needed.
-    runs-on: macos-13
+    # macos-13 was retired by GitHub (Dec 2025). macos-15-intel is the current
+    # x86_64 runner; MACOSX_DEPLOYMENT_TARGET=10.13 makes the binary target
+    # High Sierra regardless of the runner's own OS version.
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout
