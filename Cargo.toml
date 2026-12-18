@@ -16,4 +16,4 @@ opt-level = 2
 # Silence `unexpected cfg(cargo-clippy)` warnings emitted from inside the
 # objc crate's msg_send!/sel! macro expansions.
 [lints.rust]
-unexpected_cfgs = { level = "allow", check-cfg = ["cfg(cargo-clippy)"] }
+unexpected_cfgs = { level = "allow" }
