@@ -9,7 +9,7 @@ on:
 env:
   MACOSX_DEPLOYMENT_TARGET: "10.13"
   CEF_VERSION: "86.0.24+g4183a59+chromium-86.0.4240.198"
-  CEF_DIR: "cef/cef_binary_${{ env.CEF_VERSION }}_macosx64"
+  CEF_DIR: "cef/cef_binary_86.0.24+g4183a59+chromium-86.0.4240.198_macosx64"
 
 jobs:
   build:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ env.CEF_DIR }}
-          key: cef-86-${{ env.CEF_VERSION }}-macosx64
+          key: cef-86-86.0.24-g4183a59-chromium-86.0.4240.198-macosx64
           restore-keys: cef-86-
 
       - name: Download CEF 86 (last Chromium supporting macOS 10.13)
