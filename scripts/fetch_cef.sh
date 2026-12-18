@@ -10,9 +10,9 @@ ARCHIVE="cef_binary_${CEF_VERSION}_macosx64.tar.bz2"
 URL="https://cef-builds.spotifycdn.com/${ARCHIVE}"
 
 if [ ! -d "cef/cef_binary_${CEF_VERSION}_macosx64/Release/Chromium Embedded Framework.framework" ]; then
+    mkdir -p cef
     echo "Downloading ${URL} ..."
     curl -fL --retry 3 -o "cef/${ARCHIVE}" "${URL}"
-    mkdir -p cef
     tar -xjf "cef/${ARCHIVE}" -C cef
     rm -f "cef/${ARCHIVE}"
 fi
