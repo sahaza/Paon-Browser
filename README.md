@@ -47,8 +47,25 @@ MACOSX_DEPLOYMENT_TARGET=10.13 cargo build --release --target x86_64-apple-darwi
 # -> dist/Paon.app  (run it on the High Sierra machine)
 ```
 
-`cargo run` also works during development: `build.rs` adds the CEF `Release/` dir
+`cargo run` also works during development: `build.rs` adds the CEF `cef/dist` dir
 to the rpath so the framework resolves outside the bundle.
+
+## Install & launch on the High Sierra Mac
+
+1. Download `Paon-macOS-10.13-x86_64.zip` (Actions → run → Artifacts, or a `v*` Release), unzip, copy `Paon.app` to the Mac.
+2. Move it to **Applications**.
+3. Remove the Gatekeeper quarantine attribute (otherwise 10.13 refuses to launch it):
+   ```bash
+   xattr -rd com.apple.quarantine /Applications/Paon.app
+   ```
+4. Right-click → **Open** (or double-click). If it crashes, run it from Terminal to see the error:
+   ```bash
+   /Applications/Paon.app/Contents/MacOS/Paon
+   ```
+
+The bundle embeds the full Chromium framework **and** the four `Paon Helper*.app`
+sub-process bundles in `Contents/Frameworks/` — do not delete them, CEF needs them
+to render pages.
 
 ## Runtime behavior
 

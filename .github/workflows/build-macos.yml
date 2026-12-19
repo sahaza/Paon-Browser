@@ -9,7 +9,7 @@ on:
 env:
   MACOSX_DEPLOYMENT_TARGET: "10.13"
   CEF_VERSION: "86.0.24+g85e79d4+chromium-86.0.4240.198"
-  CEF_DIR: "cef/cef_binary_86.0.24+g85e79d4+chromium-86.0.4240.198_macosx64"
+  CEF_DIR: "cef/dist"
 
 jobs:
   build:

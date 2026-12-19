@@ -3,13 +3,8 @@ use std::path::PathBuf;
 
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-    let cef_dist = env::var("CEF_DIST_DIR").unwrap_or_else(|_| {
-        format!(
-            "{}/cef/cef_binary_86.0.24+g85e79d4+chromium-86.0.4240.198_macosx64",
-            manifest.display()
-        )
-    });
-    let release = PathBuf::from(&cef_dist).join("Release");
+    let cef_dist = env::var("CEF_DIST_DIR").unwrap_or_else(|_| format!("{}/cef/dist", manifest.display()));
+    let release = PathBuf::from(&cef_dist);
 
     println!("cargo:rerun-if-env-changed=CEF_DIST_DIR");
     println!("cargo:rerun-if-changed={}", release.display());
