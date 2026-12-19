@@ -199,15 +199,15 @@ fn register_controller_class() -> id {
     let superclass = class!(NSObject);
     let mut decl = ClassDecl::new("PaonController", superclass).expect("class decl");
     unsafe {
-        decl.add_method(sel!(onBack:), on_back as extern "C" fn(&Object, Sel));
-        decl.add_method(sel!(onForward:), on_forward as extern "C" fn(&Object, Sel));
-        decl.add_method(sel!(onReload:), on_reload as extern "C" fn(&Object, Sel));
+        decl.add_method(sel!(onBack), on_back as extern "C" fn(&Object, Sel));
+        decl.add_method(sel!(onForward), on_forward as extern "C" fn(&Object, Sel));
+        decl.add_method(sel!(onReload), on_reload as extern "C" fn(&Object, Sel));
         decl.add_method(
-            sel!(onFocusAddress:),
+            sel!(onFocusAddress),
             on_focus_address as extern "C" fn(&Object, Sel),
         );
         decl.add_method(sel!(onAddress:), on_address as extern "C" fn(&Object, Sel, id));
-        decl.add_method(sel!(onTick:), on_tick as extern "C" fn(&Object, Sel));
+        decl.add_method(sel!(onTick), on_tick as extern "C" fn(&Object, Sel));
     }
     let cls = decl.register();
     unsafe { msg_send![cls, new] }
@@ -260,10 +260,10 @@ unsafe fn build_menus(controller: id) {
     let _: () = msg_send![menubar, addItem: page_item];
     let page_menu: id = NSMenu::new(nil);
     let _: () = msg_send![page_item, setSubmenu: page_menu];
-    add_item(page_menu, "Back", sel!(onBack:), "\u{F702}", controller); // Cmd+Left
-    add_item(page_menu, "Forward", sel!(onForward:), "\u{F703}", controller); // Cmd+Right
-    add_item(page_menu, "Reload", sel!(onReload:), "r", controller);
-    add_item(page_menu, "Focus Address Bar", sel!(onFocusAddress:), "l", controller);
+    add_item(page_menu, "Back", sel!(onBack), "\u{F702}", controller); // Cmd+Left
+    add_item(page_menu, "Forward", sel!(onForward), "\u{F703}", controller); // Cmd+Right
+    add_item(page_menu, "Reload", sel!(onReload), "r", controller);
+    add_item(page_menu, "Focus Address Bar", sel!(onFocusAddress), "l", controller);
 }
 
 // ---------------------------------------------------------------------------
@@ -311,9 +311,9 @@ pub fn build_ui() -> Ui {
             let _: () = msg_send![bar, addSubview: b];
             b
         };
-        let back_button = mk_button("‹", sel!(onBack:), 8.0);
-        let forward_button = mk_button("›", sel!(onForward:), 46.0);
-        let reload_button = mk_button("⟳", sel!(onReload:), 84.0);
+        let back_button = mk_button("‹", sel!(onBack), 8.0);
+        let forward_button = mk_button("›", sel!(onForward), 46.0);
+        let reload_button = mk_button("⟳", sel!(onReload), 84.0);
 
         // Address bar
         let address_field: id = msg_send![class!(NSTextField), alloc];
@@ -365,7 +365,7 @@ pub fn install_message_loop_timer() {
         };
         let _: id = msg_send![class!(NSTimer), scheduledTimerWithTimeInterval: 0.01f64
             target: controller
-            selector: sel!(onTick:)
+            selector: sel!(onTick)
             userInfo: nil
             repeats: YES];
     }
