@@ -53,12 +53,19 @@ MACOSX_DEPLOYMENT_TARGET=10.13 cargo build --release --target x86_64-apple-darwi
 ./scripts/fetch_cef_windows.sh          # CEF 86 windows64 dist -> cef/dist-windows
 cargo build --release --target x86_64-pc-windows-msvc
 ./packaging/bundle_windows.sh            # -> dist-windows/Paon/ (paon.exe + CEF runtime)
+# Optional installer (needs Inno Setup 6):
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\paon.iss
+# -> dist-windows/Paon-Windows-x86_64-Setup.exe
 ```
 
 The Windows UI is a minimal Win32 chrome (`src/ui/windows.rs`, `windows-rs`):
 back/forward/reload buttons, address bar, Ctrl+L / Ctrl+R shortcuts. Both
 platforms share the same CEF FFI layer (`src/cef.rs`, cfg-split) and the same
-navigation logic.
+navigation logic. The Inno Setup installer (`packaging/paon.iss`) adds Start
+Menu/Desktop shortcuts and registers `.html` files plus the `http`/`https`
+protocols, so Paon opens local HTML files and web links; the app reads the
+first command-line argument as a file path or URL (`initial_url()` in
+`src/main.rs`).
 
 `cargo run` also works during development: `build.rs` adds the CEF `cef/dist` dir
 to the rpath so the framework resolves outside the bundle.

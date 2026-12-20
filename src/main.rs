@@ -261,10 +261,10 @@ unsafe fn init_cef_with(args: CefMainArgs) {
     }
 }
 
-unsafe fn create_browser(parent_view: cef::CefWindowHandle) -> *mut CefBrowser {
+unsafe fn create_browser(parent_view: cef::CefWindowHandle, url: &str) -> *mut CefBrowser {
     let window_info = CefWindowInfo::windowed(parent_view);
     let client = make_client();
-    let url = CefString::from_utf8(ui::HOMEPAGE);
+    let url = CefString::from_utf8(url);
     let browser_settings = CefBrowserSettings::new();
     let browser = cef_browser_host_create_browser_sync(
         &window_info,
@@ -284,6 +284,26 @@ unsafe fn create_browser(parent_view: cef::CefWindowHandle) -> *mut CefBrowser {
 // Entry point
 // ---------------------------------------------------------------------------
 
+/// First command-line argument (file path or URL), else the homepage.
+/// Used for .html file associations and http/https protocol handlers.
+fn initial_url() -> String {
+    if let Some(arg) = std::env::args().nth(1) {
+        if arg.starts_with('-') {
+            return ui::HOMEPAGE.to_string();
+        }
+        let path = std::path::Path::new(&arg);
+        if path.exists() {
+            let abs = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+            return format!(
+                "file:///{}",
+                abs.to_string_lossy().replace('\\', "/").trim_start_matches('/')
+            );
+        }
+        return ui::normalize_url(&arg);
+    }
+    ui::HOMEPAGE.to_string()
+}
+
 fn main() {
     unsafe {
         #[cfg(target_os = "macos")]
@@ -294,7 +314,7 @@ fn main() {
 
         init_cef();
         let parent = ui::UI.get().unwrap().cef_parent();
-        let browser = create_browser(parent);
+        let browser = create_browser(parent, &initial_url());
         *BROWSER.lock().unwrap() = Some(BrowserPtr(browser));
 
         ui::run();
