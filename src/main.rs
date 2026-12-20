@@ -5,10 +5,10 @@
 mod cef;
 mod ui;
 
-use cocoa::appkit::NSApp;
+#[cfg(target_os = "macos")]
 use cocoa::base::nil;
+#[cfg(target_os = "macos")]
 use cocoa::foundation::NSAutoreleasePool;
-use objc::{msg_send, sel, sel_impl};
 use std::sync::Mutex;
 
 use cef::{
@@ -24,6 +24,34 @@ unsafe impl Send for BrowserPtr {}
 unsafe impl Sync for BrowserPtr {}
 
 pub static BROWSER: Mutex<Option<BrowserPtr>> = Mutex::new(None);
+
+// ---------------------------------------------------------------------------
+// Navigation helpers shared by all platform UIs
+// ---------------------------------------------------------------------------
+
+pub fn navigate(url: &str) {
+    if let Some(b) = *BROWSER.lock().unwrap() {
+        unsafe { (*b.0).load_url(url) }
+    }
+}
+
+pub fn go_back() {
+    if let Some(b) = *BROWSER.lock().unwrap() {
+        unsafe { (*b.0).go_back() }
+    }
+}
+
+pub fn go_forward() {
+    if let Some(b) = *BROWSER.lock().unwrap() {
+        unsafe { (*b.0).go_forward() }
+    }
+}
+
+pub fn reload() {
+    if let Some(b) = *BROWSER.lock().unwrap() {
+        unsafe { (*b.0).reload() }
+    }
+}
 
 // ---------------------------------------------------------------------------
 // CEF client handlers
@@ -187,6 +215,7 @@ fn cache_dir() -> String {
     format!("{}/Library/Caches/com.sahaza.paon", home)
 }
 
+#[cfg(target_os = "macos")]
 unsafe fn init_cef() {
     let argv0 = b"paon\0";
     let mut arg0 = argv0.as_ptr() as *mut std::os::raw::c_char;
@@ -194,6 +223,20 @@ unsafe fn init_cef() {
         argc: 1,
         argv: &mut arg0,
     };
+    init_cef_with(args)
+}
+
+#[cfg(target_os = "windows")]
+unsafe fn init_cef() {
+    use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+    let hinst = GetModuleHandleW(None).unwrap();
+    let args = CefMainArgs {
+        instance: hinst.0 as *mut std::os::raw::c_void,
+    };
+    init_cef_with(args)
+}
+
+unsafe fn init_cef_with(args: CefMainArgs) {
     let mut settings = CefSettings::new();
     let cache = CefString::from_utf8(&cache_dir());
     settings.cache_path = cache;
@@ -243,20 +286,19 @@ unsafe fn create_browser(parent_view: cef::CefWindowHandle) -> *mut CefBrowser {
 
 fn main() {
     unsafe {
+        #[cfg(target_os = "macos")]
         let _pool = NSAutoreleasePool::new(nil);
 
         let ui_obj = ui::build_ui();
         ui::UI.set(ui_obj).ok();
 
         init_cef();
-        let browser = create_browser(ui::UI.get().unwrap().container as cef::CefWindowHandle);
+        let parent = ui::UI.get().unwrap().cef_parent();
+        let browser = create_browser(parent);
         *BROWSER.lock().unwrap() = Some(BrowserPtr(browser));
 
-        ui::install_message_loop_timer();
+        ui::run();
 
-        let _: () = msg_send![NSApp(), run];
-
-        // NSApp run loop returned (Cmd+Q): shut CEF down cleanly.
         cef_shutdown();
     }
 }

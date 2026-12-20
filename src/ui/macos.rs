@@ -12,9 +12,8 @@ use objc::runtime::{Object, Sel};
 use objc::{class, msg_send, sel, sel_impl};
 use std::sync::OnceLock;
 
+use super::{normalize_url, HOMEPAGE};
 use crate::cef;
-
-pub const HOMEPAGE: &str = "https://lite.duckduckgo.com/lite/";
 
 pub struct Ui {
     pub window: id,
@@ -32,6 +31,12 @@ unsafe impl Sync for Ui {}
 
 pub static UI: OnceLock<Ui> = OnceLock::new();
 
+impl Ui {
+    pub fn cef_parent(&self) -> cef::CefWindowHandle {
+        self.container as cef::CefWindowHandle
+    }
+}
+
 fn ns(s: &str) -> id {
     unsafe { NSString::alloc(nil).init_str(s) }
 }
@@ -43,81 +48,6 @@ fn rect(x: f64, y: f64, w: f64, h: f64) -> NSRect {
 // ---------------------------------------------------------------------------
 // URL normalization
 // ---------------------------------------------------------------------------
-
-pub fn normalize_url(input: &str) -> String {
-    let t = input.trim();
-    if t.is_empty() {
-        return HOMEPAGE.to_string();
-    }
-    if t.starts_with("https://")
-        || t.starts_with("http://")
-        || t.starts_with("about:")
-        || t.starts_with("file://")
-    {
-        return t.to_string();
-    }
-    if looks_like_url(t) {
-        format!("https://{}", t)
-    } else {
-        format!(
-            "https://lite.duckduckgo.com/lite/?q={}",
-            url_encode(t)
-        )
-    }
-}
-
-fn looks_like_url(s: &str) -> bool {
-    if s.contains(char::is_whitespace) {
-        return false;
-    }
-    let host = s.split('/').next().unwrap_or("");
-    let host = host.split(':').next().unwrap_or("");
-    match host.rsplit('.').next() {
-        Some(tld) => host.contains('.') && tld.len() >= 2 && tld.chars().all(|c| c.is_ascii_alphabetic()),
-        None => false,
-    }
-}
-
-fn url_encode(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for b in s.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(b as char)
-            }
-            _ => out.push_str(&format!("%{:02X}", b)),
-        }
-    }
-    out
-}
-
-// ---------------------------------------------------------------------------
-// Navigation helpers (call into CEF)
-// ---------------------------------------------------------------------------
-
-pub fn navigate(url: &str) {
-    if let Some(b) = *crate::BROWSER.lock().unwrap() {
-        unsafe { (*b.0).load_url(url) }
-    }
-}
-
-pub fn go_back() {
-    if let Some(b) = *crate::BROWSER.lock().unwrap() {
-        unsafe { (*b.0).go_back() }
-    }
-}
-
-pub fn go_forward() {
-    if let Some(b) = *crate::BROWSER.lock().unwrap() {
-        unsafe { (*b.0).go_forward() }
-    }
-}
-
-pub fn reload() {
-    if let Some(b) = *crate::BROWSER.lock().unwrap() {
-        unsafe { (*b.0).reload() }
-    }
-}
 
 // ---------------------------------------------------------------------------
 // UI updates driven by CEF callbacks (all on the main thread)
@@ -166,13 +96,13 @@ macro_rules! ffi_guard {
 }
 
 extern "C" fn on_back(_this: &Object, _sel: Sel) {
-    ffi_guard!(go_back());
+    ffi_guard!(crate::go_back());
 }
 extern "C" fn on_forward(_this: &Object, _sel: Sel) {
-    ffi_guard!(go_forward());
+    ffi_guard!(crate::go_forward());
 }
 extern "C" fn on_reload(_this: &Object, _sel: Sel) {
-    ffi_guard!(reload());
+    ffi_guard!(crate::reload());
 }
 extern "C" fn on_focus_address(_this: &Object, _sel: Sel) {
     ffi_guard!(if let Some(ui) = UI.get() {
@@ -187,7 +117,7 @@ extern "C" fn on_address(_this: &Object, _sel: Sel, field: id) {
         let s: id = msg_send![field, stringValue];
         let c: *const std::os::raw::c_char = msg_send![s, UTF8String];
         let text = std::ffi::CStr::from_ptr(c).to_string_lossy().into_owned();
-        navigate(&normalize_url(&text));
+        crate::navigate(&normalize_url(&text));
     });
 }
 extern "C" fn on_tick(_this: &Object, _sel: Sel) {
@@ -368,5 +298,12 @@ pub fn install_message_loop_timer() {
             selector: sel!(onTick)
             userInfo: nil
             repeats: YES];
+    }
+}
+
+pub fn run() {
+    install_message_loop_timer();
+    unsafe {
+        let _: () = msg_send![NSApp(), run];
     }
 }

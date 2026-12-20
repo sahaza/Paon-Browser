@@ -47,6 +47,19 @@ MACOSX_DEPLOYMENT_TARGET=10.13 cargo build --release --target x86_64-apple-darwi
 # -> dist/Paon.app  (run it on the High Sierra machine)
 ```
 
+## Build for Windows (x86_64)
+
+```bash
+./scripts/fetch_cef_windows.sh          # CEF 86 windows64 dist -> cef/dist-windows
+cargo build --release --target x86_64-pc-windows-msvc
+./packaging/bundle_windows.sh            # -> dist-windows/Paon/ (paon.exe + CEF runtime)
+```
+
+The Windows UI is a minimal Win32 chrome (`src/ui/windows.rs`, `windows-rs`):
+back/forward/reload buttons, address bar, Ctrl+L / Ctrl+R shortcuts. Both
+platforms share the same CEF FFI layer (`src/cef.rs`, cfg-split) and the same
+navigation logic.
+
 `cargo run` also works during development: `build.rs` adds the CEF `cef/dist` dir
 to the rpath so the framework resolves outside the bundle.
 

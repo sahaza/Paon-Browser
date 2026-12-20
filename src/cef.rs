@@ -102,10 +102,17 @@ pub struct CefSchemeRegistrar {
 // cef_main_args_t (macOS), cef_window_info_t (macOS), settings
 // ---------------------------------------------------------------------------
 
+#[cfg(target_os = "macos")]
 #[repr(C)]
 pub struct CefMainArgs {
     pub argc: c_int,
     pub argv: *mut *mut c_char,
+}
+
+#[cfg(target_os = "windows")]
+#[repr(C)]
+pub struct CefMainArgs {
+    pub instance: *mut c_void, // HINSTANCE
 }
 
 #[repr(C)]
@@ -179,6 +186,7 @@ impl CefSettings {
     }
 }
 
+#[cfg(target_os = "macos")]
 #[repr(C)]
 pub struct CefWindowInfo {
     pub window_name: CefString,
@@ -194,6 +202,7 @@ pub struct CefWindowInfo {
     pub view: CefWindowHandle, // NSView*
 }
 
+#[cfg(target_os = "macos")]
 impl CefWindowInfo {
     pub fn windowed(parent_view: CefWindowHandle) -> CefWindowInfo {
         CefWindowInfo {
@@ -208,6 +217,45 @@ impl CefWindowInfo {
             shared_texture_enabled: 0,
             external_begin_frame_enabled: 0,
             view: std::ptr::null_mut(),
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+#[repr(C)]
+pub struct CefWindowInfo {
+    pub ex_style: u32, // DWORD
+    pub window_name: CefString,
+    pub style: u32, // DWORD
+    pub x: c_int,
+    pub y: c_int,
+    pub width: c_int,
+    pub height: c_int,
+    pub parent_window: CefWindowHandle, // HWND
+    pub menu: *mut c_void,              // HMENU
+    pub windowless_rendering_enabled: c_int,
+    pub shared_texture_enabled: c_int,
+    pub external_begin_frame_enabled: c_int,
+    pub window: CefWindowHandle, // HWND
+}
+
+#[cfg(target_os = "windows")]
+impl CefWindowInfo {
+    pub fn windowed(parent_window: CefWindowHandle) -> CefWindowInfo {
+        CefWindowInfo {
+            ex_style: 0,
+            window_name: CefString::empty(),
+            style: 0x10000000 | 0x00C00000 | 0x00080000 | 0x00040000, // WS_CHILD|WS_VISIBLE|WS_CLIPSIBLINGS|WS_CLIPCHILDREN
+            x: 0,
+            y: 0,
+            width: 0,
+            height: 0,
+            parent_window,
+            menu: std::ptr::null_mut(),
+            windowless_rendering_enabled: 0,
+            shared_texture_enabled: 0,
+            external_begin_frame_enabled: 0,
+            window: std::ptr::null_mut(),
         }
     }
 }
@@ -463,7 +511,8 @@ pub struct CefFrame {
 // Exported CEF functions
 // ---------------------------------------------------------------------------
 
-#[link(name = "Chromium Embedded Framework", kind = "framework")]
+#[cfg_attr(target_os = "macos", link(name = "Chromium Embedded Framework", kind = "framework"))]
+#[cfg_attr(target_os = "windows", link(name = "libcef"))]
 extern "C" {
     pub fn cef_initialize(
         args: *const CefMainArgs,
